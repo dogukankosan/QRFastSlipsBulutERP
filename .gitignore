@@ -1,0 +1,10 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.bak
+*.mdf
+*.ldf
+**/Properties/PublishProfiles/
+appsettings.*.local.json

@@ -1,0 +1,49 @@
+﻿@model QRFastSlipsUI.Models.UserEditInput
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+<h1 class="h3 mb-3">Kullanıcı Düzenle</h1>
+<div class="panel p-3">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+        <div class="mb-3">
+            <label class="form-label">Kullanıcı Adı</label>
+            <input asp-for="Username" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Username" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Yeni Şifre <span class="text-muted">(değiştirmek istemiyorsan boş bırak)</span></label>
+            <input asp-for="NewPassword" type="password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="NewPassword" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Ad Soyad</label>
+            <input asp-for="FullName" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Rol</label>
+            <select asp-for="Role" class="form-select" disabled="@(ViewBag.IsSelf == true)">
+                <option value="User">User</option>
+                <option value="Admin">Admin</option>
+            </select>
+            @if (ViewBag.IsSelf == true)
+            {
+                <input type="hidden" asp-for="Role" />
+                <small class="text-muted">Kendi rolünüzü değiştiremezsiniz.</small>
+            }
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" disabled="@(ViewBag.IsSelf == true)" />
+            <label class="form-check-label">Aktif</label>
+            @if (ViewBag.IsSelf == true)
+            {
+                <input type="hidden" asp-for="IsActive" />
+                <small class="text-muted d-block">Kendinizi pasife alamazsınız.</small>
+            }
+        </div>
+        <button type="submit" class="btn btn-primary">Güncelle</button>
+        <a asp-action="Index" class="btn btn-light">İptal</a>
+    </form>
+</div>

@@ -1,0 +1,197 @@
+﻿@model QRFastSlipsUI.Models.LoginInput
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap | Logo Bulut ERP Aktarım</title>
+    <link rel="stylesheet" href="~/thema/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/thema/assets/vendors/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/thema/assets/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg">
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 45%, #0f172a 100%);
+            font-family: inherit;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 400px;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: none;
+        }
+
+        .login-brand {
+            text-align: center;
+            padding: 2rem 2rem 0.5rem;
+        }
+
+        .login-brand-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .login-brand h4 {
+            font-weight: 700;
+            margin-bottom: 0.15rem;
+        }
+
+        .login-brand p {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .login-body {
+            padding: 1.5rem 2rem 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #374151;
+        }
+
+        .input-group .form-control {
+            border-right: none;
+        }
+
+        .input-group .btn-toggle-password {
+            border: 1px solid #dee2e6;
+            border-left: none;
+            background: #fff;
+            color: #6b7280;
+        }
+
+            .input-group .btn-toggle-password:hover {
+                color: #374151;
+            }
+
+        .btn-login {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            font-weight: 600;
+            padding: 0.65rem;
+            transition: opacity .15s ease;
+        }
+
+            .btn-login:hover {
+                opacity: 0.92;
+            }
+
+        .login-footnote {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 1.25rem;
+        }
+
+        .alert-danger-soft {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            padding: 0.65rem 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="login-brand-icon">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h4>Logo Bulut ERP Aktarım</h4>
+                <p class="mb-0">Devam etmek için giriş yapın</p>
+            </div>
+
+            <div class="login-body">
+                <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]"
+                      method="post" autocomplete="off" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+                    {
+                        <div class="alert-danger-soft mb-3">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            @Html.ValidationSummary(true, null, new { @class = "mb-0 ps-3" })
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
+                            <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
+                        </div>
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" id="passwordInput" type="password" class="form-control" autocomplete="current-password" />
+                            <button type="button" class="btn btn-toggle-password" id="togglePasswordBtn" tabindex="-1" aria-label="Şifreyi göster/gizle">
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-login btn-primary w-100 text-white mt-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Giriş Yap
+                    </button>
+                </form>
+
+                <p class="login-footnote">
+                    Bu sistem sadece yetkili kullanıcılar içindir. Tüm giriş denemeleri kaydedilir.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        document.getElementById('togglePasswordBtn').addEventListener('click', function () {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('togglePasswordIcon');
+            const isHidden = input.type === 'password';
+
+            input.type = isHidden ? 'text' : 'password';
+            icon.classList.toggle('bi-eye');
+            icon.classList.toggle('bi-eye-slash');
+        });
+    </script>
+</body>
+</html>

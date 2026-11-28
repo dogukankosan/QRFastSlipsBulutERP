@@ -1,0 +1,154 @@
+﻿@model QRFastSlipsUI.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Genel Bakış</p>
+            <h1 class="h3 mb-1">Dashboard</h1>
+            <p class="text-muted mb-0">QR ile gönderilen üretim fişlerinin genel durumu.</p>
+        </div>
+    </div>
+</div>
+
+<section class="row g-3 mt-1" aria-label="Dashboard metrics">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-primary">
+            <div class="metric-top">
+                <span class="metric-label">Bugün Gönderilen</span>
+                <span class="metric-icon"><i class="bi bi-qr-code-scan" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.SlipsToday</div>
+            <div class="metric-meta">
+                <span>fiş</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-success">
+            <div class="metric-top">
+                <span class="metric-label">Bu Ay Gönderilen</span>
+                <span class="metric-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.SlipsThisMonth</div>
+            <div class="metric-meta">
+                <span>fiş</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card @(Model.FailedThisMonth > 0 ? "metric-danger" : "metric-success")">
+            <div class="metric-top">
+                <span class="metric-label">Başarısız (Bu Ay)</span>
+                <span class="metric-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.FailedThisMonth</div>
+            <div class="metric-meta">
+                @if (Model.FailedThisMonth > 0)
+                {
+                    <span class="text-danger">kontrol gerekiyor</span>
+                }
+                else
+                {
+                    <span class="text-success">sorun yok</span>
+                }
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <article class="metric-card metric-warning">
+            <div class="metric-top">
+                <span class="metric-label">Aktif Kullanıcı</span>
+                <span class="metric-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            </div>
+            <div class="metric-value">@Model.ActiveUserCount</div>
+            <div class="metric-meta">
+                <span>sistemde kayıtlı</span>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="panel mt-3">
+    <div class="panel-header">
+        <div>
+            <h2 class="h5 mb-1 section-title"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Son İşlemler</span></h2>
+            <p class="text-muted mb-0">En son gönderilen üretim fişleri.</p>
+        </div>
+        <a asp-controller="QrSlip" asp-action="Index" class="btn btn-primary btn-sm">
+            <i class="bi bi-qr-code-scan" aria-hidden="true"></i> Yeni Fiş Gönder
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>Malzeme Kodu</th>
+                    <th>Ambar</th>
+                    <th>Miktar</th>
+                    <th>Durum</th>
+                    <th>Logo Fiş No</th>
+                    <th>Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.RecentSlips.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Henüz gönderilmiş bir fiş yok.
+                        </td>
+                    </tr>
+                }
+                @foreach (var slip in Model.RecentSlips)
+                {
+                    <tr>
+                        <td>@slip.Username</td>
+                        <td>@slip.ItemCode</td>
+                        <td>@slip.Warehouse</td>
+                        <td>@slip.Quantity</td>
+                        <td>
+                            @if (slip.IsSuccess)
+                            {
+                                <span class="badge text-bg-success">Başarılı</span>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none show-error-btn"
+                                        data-error="@slip.ErrorMessage">
+                                    <span class="badge text-bg-danger">Başarısız</span>
+                                </button>
+                            }
+                        </td>
+                        <td>@(slip.LogoSlipNo ?? "-")</td>
+                        <td>@slip.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.querySelectorAll('.show-error-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hata Detayı',
+                    text: btn.getAttribute('data-error') || 'Detay bulunamadı.',
+                    confirmButtonText: 'Tamam'
+                });
+            });
+        });
+    </script>
+}

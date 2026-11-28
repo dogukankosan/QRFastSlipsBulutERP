@@ -1,0 +1,98 @@
+﻿@{
+    ViewData["Title"] = "Erişim Reddedildi";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 | Erişim Reddedildi</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg">
+    <link rel="stylesheet" href="~/thema/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/thema/assets/vendors/bootstrap-icons/bootstrap-icons.css">
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 45%, #0f172a 100%);
+            font-family: inherit;
+        }
+
+        .denied-wrapper {
+            text-align: center;
+            color: #f1f5f9;
+            padding: 2rem;
+        }
+
+        .denied-icon {
+            width: 88px;
+            height: 88px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+
+        .denied-code {
+            font-size: 5.5rem;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .denied-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0.5rem 0 0.35rem;
+        }
+
+        .denied-text {
+            color: #94a3b8;
+            margin-bottom: 1.75rem;
+        }
+
+        .btn-home {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            font-weight: 600;
+            padding: 0.6rem 1.75rem;
+            border-radius: 10px;
+            color: #fff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: opacity .15s ease;
+        }
+
+            .btn-home:hover {
+                opacity: 0.9;
+                color: #fff;
+            }
+    </style>
+</head>
+<body>
+    <div class="denied-wrapper">
+        <div class="denied-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div class="denied-code">403</div>
+        <div class="denied-title">Erişim Reddedildi</div>
+        <p class="denied-text">Bu sayfayı görüntülemek için gerekli yetkiye sahip değilsiniz.</p>
+        <a href="/" class="btn-home">
+            <i class="bi bi-house-door"></i> Ana Sayfaya Dön
+        </a>
+    </div>
+</body>
+</html>

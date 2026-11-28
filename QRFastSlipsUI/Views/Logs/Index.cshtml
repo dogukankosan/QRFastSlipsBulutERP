@@ -1,0 +1,160 @@
+﻿@model QRFastSlipsUI.Models.LogsViewModel
+@{
+    ViewData["Title"] = "İşlem Logları";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Denetim</p>
+            <h1 class="h3 mb-1">İşlem Logları</h1>
+            <p class="text-muted mb-0">Gönderilen tüm üretim fişlerinin kaydı.</p>
+        </div>
+    </div>
+</div>
+
+<div class="panel mt-3">
+    <div class="p-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label small">Başlangıç Tarihi</label>
+                <input type="date" name="FromDate" class="form-control form-control-sm"
+                       value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label class="form-label small">Bitiş Tarihi</label>
+                <input type="date" name="ToDate" class="form-control form-control-sm"
+                       value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label class="form-label small">Durum</label>
+                <select name="IsSuccess" class="form-select form-select-sm">
+                    <option value="">Hepsi</option>
+                    <option value="true" selected="@(Model.Filter.IsSuccess == true)">Başarılı</option>
+                    <option value="false" selected="@(Model.Filter.IsSuccess == false)">Başarısız</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label class="form-label small">Ara</label>
+                <input type="text" name="SearchText" class="form-control form-control-sm"
+                       placeholder="Kullanıcı, malzeme, ambar, fiş no..."
+                       value="@Model.Filter.SearchText" />
+            </div>
+
+            <div class="col-12 mt-2 d-flex align-items-center flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-funnel" aria-hidden="true"></i> Filtrele
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Temizle</a>
+
+                <a class="btn btn-success btn-sm"
+                   asp-action="Export"
+                   asp-route-FromDate="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")"
+                   asp-route-ToDate="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")"
+                   asp-route-IsSuccess="@Model.Filter.IsSuccess"
+                   asp-route-SearchText="@Model.Filter.SearchText">
+                    <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel'e Aktar
+                </a>
+
+                <span class="text-muted small ms-auto">Toplam @Model.TotalCount kayıt</span>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>Malzeme Kodu</th>
+                    <th>Ambar</th>
+                    <th>Miktar</th>
+                    <th>Durum</th>
+                    <th>Logo Fiş No</th>
+                    <th>Hata</th>
+                    <th>Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Logs.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Kayıt bulunamadı.</td>
+                    </tr>
+                }
+                @foreach (var log in Model.Logs)
+                {
+                    <tr>
+                        <td>@log.Username</td>
+                        <td>@log.ItemCode</td>
+                        <td>@log.Warehouse</td>
+                        <td>@log.Quantity</td>
+                        <td>
+                            @if (log.IsSuccess)
+                            {
+                                <span class="badge text-bg-success">Başarılı</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-danger">Başarısız</span>
+                            }
+                        </td>
+                        <td>@(log.LogoSlipNo ?? "-")</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(log.ErrorMessage))
+                            {
+                                <button type="button" class="btn btn-link btn-sm p-0 text-danger show-error-btn"
+                                        data-error="@log.ErrorMessage">
+                                    Detay Gör
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td>@log.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="p-3 d-flex justify-content-center gap-2 flex-wrap">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a class="btn btn-sm @(i == Model.Filter.Page ? "btn-primary" : "btn-outline-secondary")"
+                   asp-action="Index"
+                   asp-route-Page="@i"
+                   asp-route-FromDate="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")"
+                   asp-route-ToDate="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")"
+                   asp-route-IsSuccess="@Model.Filter.IsSuccess"
+                   asp-route-SearchText="@Model.Filter.SearchText">
+                    @i
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.querySelectorAll('.show-error-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hata Detayı',
+                    text: btn.getAttribute('data-error'),
+                    confirmButtonText: 'Tamam'
+                });
+            });
+        });
+    </script>
+}

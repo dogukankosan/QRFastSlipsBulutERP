@@ -1,0 +1,274 @@
+﻿@{
+    ViewData["Title"] = "Hızlı Üretim Fişi | QR";
+}
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-qr-code-scan" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Üretim</p>
+            <h1 class="h3 mb-1">Hızlı Üretim Fişi | QR</h1>
+            <p class="text-muted mb-0">QR kodu okutun, bilgileri kontrol edip gönderin.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12 col-lg-6">
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="h5 mb-1 section-title"><i class="bi bi-camera" aria-hidden="true"></i><span>QR Okuyucu</span></h2>
+            </div>
+            <div class="p-3">
+                <div id="cameraPlaceholder" class="text-center py-5">
+                    <i class="bi bi-camera-video display-4 text-muted"></i>
+                    <p class="text-muted mt-2 mb-3">Kamerayı açıp QR kodu okutun</p>
+                    <button type="button" id="startCameraBtn" class="btn btn-primary">
+                        <i class="bi bi-camera" aria-hidden="true"></i> Kamerayı Aç
+                    </button>
+                </div>
+
+                <div id="cameraView" style="display:none;">
+                    <div class="ratio ratio-4x3 bg-dark rounded overflow-hidden position-relative">
+                        <video id="qrVideo" playsinline autoplay muted></video>
+                        <div class="position-absolute top-50 start-50 translate-middle" style="width:70%; aspect-ratio:1; border:3px solid rgba(37,99,235,0.8); border-radius:12px;"></div>
+                    </div>
+                    <canvas id="qrCanvas" style="display:none;"></canvas>
+                    <button type="button" id="stopCameraBtn" class="btn btn-outline-secondary btn-sm mt-2 w-100">
+                        <i class="bi bi-x-circle" aria-hidden="true"></i> Kamerayı Kapat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="h5 mb-1 section-title"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Fiş Bilgileri</span></h2>
+            </div>
+            <div class="p-3">
+                <div id="noDataMessage" class="text-center text-muted py-5">
+                    <i class="bi bi-inbox display-4"></i>
+                    <p class="mt-2 mb-0">Henüz QR okutulmadı</p>
+                </div>
+
+                <form id="slipForm" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label">Malzeme Kodu</label>
+                        <input type="text" id="itemCode" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fiş Tarihi</label>
+                        <input type="date" id="slipDate" class="form-control" required />
+                        <small class="text-muted">Not: Logo bu alanı desteklemeyebilir, fiş oluşturma anının tarihini kullanabilir.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ambar Kodu</label>
+                        <input type="text" id="warehouse" class="form-control" required placeholder="örn: 01.01.06" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Miktar</label>
+                        <input type="number" id="quantity" class="form-control" step="0.0001" min="0.0001" required />
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-send" aria-hidden="true"></i> Gönder
+                        </button>
+                        <button type="button" id="resetFormBtn" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        (function () {
+            let stream = null;
+            let scanning = false;
+            let rawQrPayload = null;
+
+            const video = document.getElementById('qrVideo');
+            const canvas = document.getElementById('qrCanvas');
+            const canvasCtx = canvas.getContext('2d', { willReadFrequently: true });
+
+            const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+            const cameraView = document.getElementById('cameraView');
+            const startBtn = document.getElementById('startCameraBtn');
+            const stopBtn = document.getElementById('stopCameraBtn');
+
+            const noDataMessage = document.getElementById('noDataMessage');
+            const slipForm = document.getElementById('slipForm');
+
+            async function startCamera() {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'environment' }
+                    });
+                    video.srcObject = stream;
+                    await video.play();
+
+                    cameraPlaceholder.style.display = 'none';
+                    cameraView.style.display = 'block';
+
+                    scanning = true;
+                    requestAnimationFrame(scanLoop);
+                } catch (err) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Kamera Açılamadı',
+                        text: 'Kamera izni verilmedi ya da bir cihaz bulunamadı: ' + err.message
+                    });
+                }
+            }
+
+            function stopCamera() {
+                scanning = false;
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                cameraView.style.display = 'none';
+                cameraPlaceholder.style.display = 'block';
+            }
+
+            function scanLoop() {
+                if (!scanning) return;
+
+                if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvasCtx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                    const imageData = canvasCtx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+                    if (code && code.data) {
+                        onQrDetected(code.data);
+                        return;
+                    }
+                }
+
+                requestAnimationFrame(scanLoop);
+            }
+
+            function onQrDetected(payload) {
+                stopCamera();
+
+                // Beklenen format: malzemekodu|fiştarihi|ambarkodu|miktar
+                const parts = payload.split('|');
+
+                if (parts.length !== 4) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Geçersiz QR Formatı',
+                        text: 'QR içeriği beklenen formatta değil (malzemekodu|tarih|ambar|miktar). Okunan: ' + payload
+                    });
+                    return;
+                }
+
+                const [itemCode, slipDateRaw, warehouse, quantity] = parts;
+
+                rawQrPayload = payload;
+
+                document.getElementById('itemCode').value = itemCode.trim();
+                document.getElementById('warehouse').value = warehouse.trim();
+                document.getElementById('quantity').value = parseFloat(quantity.trim()) || '';
+
+                // Tarih formatını inputa uygun hale getirmeye çalış (yyyy-MM-dd)
+                const parsedDate = parseFlexibleDate(slipDateRaw.trim());
+                document.getElementById('slipDate').value = parsedDate || new Date().toISOString().slice(0, 10);
+
+                noDataMessage.style.display = 'none';
+                slipForm.style.display = 'block';
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'QR Okundu',
+                    text: 'Bilgileri kontrol edip gönderebilirsiniz.',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+
+            function parseFlexibleDate(value) {
+                // yyyy-MM-dd zaten uygunsa direkt kullan
+                if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+
+                // dd.MM.yyyy ya da dd/MM/yyyy formatlarını çevir
+                const match = value.match(/^(\d{2})[.\/](\d{2})[.\/](\d{4})$/);
+                if (match) {
+                    return `${match[3]}-${match[2]}-${match[1]}`;
+                }
+
+                return null;
+            }
+
+            startBtn.addEventListener('click', startCamera);
+            stopBtn.addEventListener('click', stopCamera);
+
+            document.getElementById('resetFormBtn').addEventListener('click', function () {
+                slipForm.reset();
+                slipForm.style.display = 'none';
+                noDataMessage.style.display = 'block';
+                rawQrPayload = null;
+            });
+
+            document.getElementById('slipForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const payload = {
+                    itemCode: document.getElementById('itemCode').value,
+                    slipDate: document.getElementById('slipDate').value,
+                    warehouse: document.getElementById('warehouse').value,
+                    quantity: parseFloat(document.getElementById('quantity').value),
+                    rawQrPayload: rawQrPayload
+                };
+
+                Swal.fire({
+                    title: 'Gönderiliyor...',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                try {
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                    const response = await fetch('@Url.Action("Send", "QrSlip")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        Swal.fire({ icon: 'success', title: 'Başarılı', text: result.message });
+                        document.getElementById('resetFormBtn').click();
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Hata', text: result.message });
+                    }
+                } catch (err) {
+                    Swal.fire({ icon: 'error', title: 'Bağlantı Hatası', text: err.message });
+                }
+            });
+        })();
+    </script>
+
+    <!-- Antiforgery token için gizli form -->
+    @Html.AntiForgeryToken()
+}

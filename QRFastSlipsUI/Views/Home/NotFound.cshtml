@@ -1,0 +1,91 @@
+﻿@{
+    ViewData["Title"] = "Sayfa Bulunamadı";
+    Layout = null;
+}
+<link rel="icon" type="image/svg+xml" href="~/favicon.svg">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 | Sayfa Bulunamadı</title>
+    <link rel="stylesheet" href="~/thema/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/thema/assets/vendors/bootstrap-icons/bootstrap-icons.css">
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 45%, #0f172a 100%);
+            font-family: inherit;
+        }
+
+        .notfound-wrapper {
+            text-align: center;
+            color: #f1f5f9;
+            padding: 2rem;
+        }
+
+        .notfound-code {
+            font-size: 7rem;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .notfound-icon {
+            font-size: 3rem;
+            color: #60a5fa;
+            margin-bottom: 0.5rem;
+        }
+
+        .notfound-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .notfound-text {
+            color: #94a3b8;
+            margin-bottom: 1.75rem;
+        }
+
+        .btn-home {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            font-weight: 600;
+            padding: 0.6rem 1.75rem;
+            border-radius: 10px;
+            color: #fff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: opacity .15s ease;
+        }
+
+            .btn-home:hover {
+                opacity: 0.9;
+                color: #fff;
+            }
+    </style>
+</head>
+<body>
+    <div class="notfound-wrapper">
+        <div class="notfound-icon"><i class="bi bi-signpost-split"></i></div>
+        <div class="notfound-code">404</div>
+        <div class="notfound-title">Sayfa Bulunamadı</div>
+        <p class="notfound-text">Aradığınız sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.</p>
+        <a href="/" class="btn-home">
+            <i class="bi bi-house-door"></i> Ana Sayfaya Dön
+        </a>
+    </div>
+</body>
+</html>

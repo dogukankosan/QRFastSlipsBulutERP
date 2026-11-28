@@ -1,0 +1,150 @@
+﻿@model QRFastSlipsUI.Models.BulutErpSettingsViewModel
+@{
+    ViewData["Title"] = "Logo Bağlantı Ayarları";
+}
+
+<style>
+    .masked-input {
+        -webkit-text-security: disc;
+        text-security: disc;
+    }
+</style>
+
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="page-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
+        <div>
+            <p class="eyebrow mb-1">Ayarlar</p>
+            <h1 class="h3 mb-1">Logo Bulut ERP Bağlantısı</h1>
+            <p class="text-muted mb-0">Tüm alanlar zorunludur. Test başarılı olursa ayarlar şifreli olarak kaydedilir.</p>
+        </div>
+    </div>
+</div>
+
+@if (Model.HasExistingSettings)
+{
+    <div class="alert @(Model.LastTestResult == true ? "alert-success" : "alert-warning") mt-3">
+        @if (Model.LastTestResult == true)
+        {
+            <span>✓ Ayarlar kayıtlı. Son test: @Model.LastTestedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+        }
+        else
+        {
+            <span>⚠ Son test başarısız: @Model.LastErrorMessage</span>
+        }
+    </div>
+}
+
+<div class="panel mt-3">
+    <div class="panel-header">
+        <h2 class="h5 mb-1 section-title"><i class="bi bi-link-45deg" aria-hidden="true"></i><span>Bağlantı Bilgileri</span></h2>
+    </div>
+
+    <form asp-controller="LogoSettings" asp-action="Test" method="post" class="p-3" id="settingsForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label class="form-label">Client Id <span class="text-danger">*</span></label>
+                <input asp-for="Input.ClientId" type="text" class="form-control masked-input" autocomplete="off"
+                       placeholder="örn: 9635dc29-f119-435b-1588-94f044bedd16" />
+                <span asp-validation-for="Input.ClientId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label class="form-label">Client Secret <span class="text-danger">*</span></label>
+                <input asp-for="Input.ClientSecret" type="text" class="form-control masked-input" autocomplete="off"
+                       placeholder="örn: q95ee555-a1d4-43c7-99f0-b7d7a9db965b" />
+                <span asp-validation-for="Input.ClientSecret" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label class="form-label">Kullanıcı Adı <span class="text-danger">*</span></label>
+                <input asp-for="Input.Username" type="text" class="form-control" autocomplete="off"
+                       placeholder="ornek@firma.com" />
+                <span asp-validation-for="Input.Username" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label class="form-label">Şifre <span class="text-danger">*</span></label>
+                <input asp-for="Input.Password" type="text" class="form-control masked-input" autocomplete="off" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label class="form-label">Firma No <span class="text-danger">*</span></label>
+                <input asp-for="Input.FirmNr" type="text" class="form-control masked-input" autocomplete="off"
+                       placeholder="örn: 59" />
+                <span asp-validation-for="Input.FirmNr" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label class="form-label">Server Kodu <span class="text-danger">*</span></label>
+                <input asp-for="Input.ServerCode" type="text" class="form-control masked-input" autocomplete="off"
+                       placeholder="örn: ERP-10" />
+                <span asp-validation-for="Input.ServerCode" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label class="form-label">Sunucu Adresi (BaseURL) <span class="text-danger">*</span></label>
+                <input asp-for="Input.BaseUrl" type="text" class="form-control masked-input" autocomplete="off"
+                       placeholder="https://apigateway.logo.cloud" />
+                <span asp-validation-for="Input.BaseUrl" class="text-danger small"></span>
+            </div>
+
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plug" aria-hidden="true"></i> Bağlantıyı Test Et ve Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["SuccessMessage"] != null)
+            {
+                        <text>
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Başarılı',
+                            text: '@Html.Raw(TempData["SuccessMessage"])',
+                            confirmButtonText: 'Tamam'
+                        });
+                        </text>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                        <text>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Bağlantı Başarısız',
+                            text: '@Html.Raw(TempData["ErrorMessage"])',
+                            confirmButtonText: 'Tamam'
+                        });
+                        </text>
+            }
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', function (e) {
+            if (!$(this).valid()) {
+                return;
+            }
+
+            Swal.fire({
+                title: 'Test ediliyor...',
+                text: 'Logo ile bağlantı kontrol ediliyor, lütfen bekleyin.',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+        });
+    </script>
+}
